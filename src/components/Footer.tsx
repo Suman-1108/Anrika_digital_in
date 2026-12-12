@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUp, Instagram, Mail, Linkedin, Check } from "lucide-react";
+import { ArrowUp, Instagram, Mail, Linkedin, Check, MessageCircle, Phone } from "lucide-react";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -77,8 +77,33 @@ export default function Footer() {
               )}
             </form>
 
+            {/* Direct WhatsApp Callout */}
+            <div className="flex items-center gap-2 text-xs text-[#342A29]/80 font-medium">
+              <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse shrink-0" />
+              <span>Studio WhatsApp / Desk:</span>
+              <a
+                href="https://wa.me/917845985551?text=Hello%20ANRIKA%20DIGITAL%20INNOVATION"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#722F37] hover:underline"
+              >
+                +91 78459 85551
+              </a>
+            </div>
+
             {/* Circular Social Outline Buttons in Site Brand Colors */}
             <div className="flex items-center gap-3 pt-1">
+              <a
+                href="https://wa.me/917845985551?text=Hello%20ANRIKA%20DIGITAL%20INNOVATION"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp: +91 78459 85551"
+                title="Chat on WhatsApp (+91 78459 85551)"
+                className="w-10 h-10 rounded-full border border-[#722F37]/25 hover:border-[#25D366] hover:bg-[#25D366] hover:text-white text-[#722F37] flex items-center justify-center transition-all duration-200"
+              >
+                <MessageCircle className="w-4 h-4 fill-current" />
+              </a>
+
               <a
                 href="https://instagram.com"
                 target="_blank"
@@ -135,12 +160,12 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#services" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/services" className="hover:text-[#722F37] transition-colors block">
                     Website Development
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#services" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/services" className="hover:text-[#722F37] transition-colors block">
                     Meta Ads & Growth
                   </Link>
                 </li>
@@ -169,12 +194,12 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#process" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/process" className="hover:text-[#722F37] transition-colors block">
                     Our Process
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#testimonials" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/testimonials" className="hover:text-[#722F37] transition-colors block">
                     Client Stories
                   </Link>
                 </li>
@@ -193,7 +218,7 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/careers" className="hover:text-[#722F37] transition-colors block">
                     Careers
                   </Link>
                 </li>
@@ -203,7 +228,7 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/#why-choose-us" className="hover:text-[#722F37] transition-colors block">
+                  <Link href="/why-choose-us" className="hover:text-[#722F37] transition-colors block">
                     Why Choose Us
                   </Link>
                 </li>
@@ -246,10 +271,10 @@ export default function Footer() {
             <Link href="/services" className="hover:text-[#722F37] transition-colors">
               Services
             </Link>
-            <Link href="/contact" className="hover:text-[#722F37] transition-colors">
+            <Link href="/privacy" className="hover:text-[#722F37] transition-colors">
               Privacy
             </Link>
-            <Link href="/contact" className="hover:text-[#722F37] transition-colors">
+            <Link href="/terms" className="hover:text-[#722F37] transition-colors">
               Terms
             </Link>
             <button

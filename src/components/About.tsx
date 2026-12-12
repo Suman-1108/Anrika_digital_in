@@ -84,6 +84,7 @@ export default function About() {
             <div className="mt-6 pt-5 border-t border-[#722F37]/15">
               <div className="flex flex-wrap gap-2 mb-4">
                 <button
+                  type="button"
                   onClick={() => setActiveTab("mission")}
                   className={`px-4 py-2 rounded-full text-xs font-editorial-sans tracking-wider uppercase font-semibold transition-all ${
                     activeTab === "mission"
@@ -94,6 +95,7 @@ export default function About() {
                   Our Mission
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab("vision")}
                   className={`px-4 py-2 rounded-full text-xs font-editorial-sans tracking-wider uppercase font-semibold transition-all ${
                     activeTab === "vision"
@@ -104,6 +106,7 @@ export default function About() {
                   Our Vision
                 </button>
                 <button
+                  type="button"
                   onClick={() => setActiveTab("philosophy")}
                   className={`px-4 py-2 rounded-full text-xs font-editorial-sans tracking-wider uppercase font-semibold transition-all ${
                     activeTab === "philosophy"

@@ -1,27 +1,24 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
-import About from "@/components/About";
+import AboutPageContent from "@/components/AboutPageContent";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: "About Us | ANRIKA DIGITAL INNOVATION — Creativity Meets Technology",
+  title: "About Us | ANRIKA DIGITAL INNOVATION — Story, Vision, Mission & Values",
   description:
-    "Anrika Digital Innovation is a creative digital agency established in 2026. We combine technology, creativity, and strategic thinking.",
+    "Discover ANRIKA DIGITAL INNOVATION's company background, story, vision, mission, core values, and strategic objectives. Established 2026.",
 };
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#E8DCC6] text-[#342A29] pt-16">
+    <main className="min-h-screen bg-[#E8DCC6] text-[#342A29] pt-20">
       <Navbar />
-      <div className="pt-12">
-        <About />
-        <WhyChooseUs />
-        <Contact />
-      </div>
+      <AboutPageContent />
+      <WhyChooseUs />
+      <Contact />
       <Footer />
     </main>
   );
 }
-

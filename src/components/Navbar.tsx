@@ -5,14 +5,15 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, MessageCircle } from "lucide-react";
 
 const NAV_LINKS = [
-  { name: "Home", href: "/#hero" },
-  { name: "About", href: "/#about" },
-  { name: "Services", href: "/#services" },
-  { name: "Our Work", href: "/#portfolio" },
-  { name: "Process", href: "/#process" },
+  { name: "Home", href: "/" },
+  { name: "About", href: "/about" },
+  { name: "Services", href: "/services" },
+  { name: "Our Work", href: "/portfolio" },
+  { name: "Process", href: "/process" },
+  { name: "Careers", href: "/careers" },
 ];
 
 export default function Navbar() {
@@ -68,24 +69,37 @@ export default function Navbar() {
           </Link>
 
           {/* Center Navigation Links - Clean Gill Sans text directly on ceiling */}
-          <nav className="hidden md:flex items-center gap-8 lg:gap-12">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                className="text-sm lg:text-[15px] text-[#342A29] hover:text-[#722F37] transition-colors font-medium tracking-[0.06em] relative group py-1"
-              >
-                {link.name}
-                <span className="absolute bottom-0 left-0 w-0 h-[1.5px] bg-[#722F37] transition-all duration-300 group-hover:w-full" />
-              </Link>
-            ))}
+          <nav className="hidden md:flex items-center gap-6 lg:gap-9">
+            {NAV_LINKS.map((link) => {
+              const isActive = pathname === link.href;
+              return (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  className={`text-sm lg:text-[15px] transition-colors font-medium tracking-[0.06em] relative group py-1 ${
+                    isActive ? "text-[#722F37] font-semibold" : "text-[#342A29] hover:text-[#722F37]"
+                  }`}
+                >
+                  {link.name}
+                  <span
+                    className={`absolute bottom-0 left-0 h-[2px] bg-[#722F37] transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right Action - Solid Burgundy Pill 'Contact Us' */}
           <div className="hidden sm:flex items-center">
             <Link
-              href="#contact"
-              className="px-6 sm:px-7 py-2.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-[#F5EBDD] hover:text-white text-xs sm:text-sm font-semibold tracking-[0.06em] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0"
+              href="/contact"
+              className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-[0.06em] transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 ${
+                pathname === "/contact"
+                  ? "bg-[#581d22] text-white ring-2 ring-[#722F37]/30"
+                  : "bg-[#722F37] hover:bg-[#581d22] text-[#F5EBDD] hover:text-white"
+              }`}
             >
               Contact Us
             </Link>
@@ -123,32 +137,51 @@ export default function Navbar() {
               </div>
 
               <div className="flex flex-col space-y-2">
-                {NAV_LINKS.map((link, idx) => (
-                  <Link
-                    key={link.name}
-                    href={link.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-2xl sm:text-3xl text-[#342A29] hover:text-[#722F37] py-2 transition-all flex items-center justify-between tracking-wide font-medium border-b border-[#722F37]/5 group"
-                  >
-                    <span className="group-hover:translate-x-1.5 transition-transform duration-200">
-                      {link.name}
-                    </span>
-                    <span className="text-xs font-mono text-[#722F37] px-2.5 py-0.5 rounded-full bg-[#722F37]/10 font-semibold">
-                      0{idx + 1}
-                    </span>
-                  </Link>
-                ))}
+                {NAV_LINKS.map((link, idx) => {
+                  const isActive = pathname === link.href;
+                  return (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`text-2xl sm:text-3xl py-2 transition-all flex items-center justify-between tracking-wide font-medium border-b border-[#722F37]/10 group ${
+                        isActive ? "text-[#722F37] font-semibold" : "text-[#342A29] hover:text-[#722F37]"
+                      }`}
+                    >
+                      <span className="group-hover:translate-x-1.5 transition-transform duration-200">
+                        {link.name}
+                      </span>
+                      <span
+                        className={`text-xs font-mono px-2.5 py-0.5 rounded-full font-semibold ${
+                          isActive ? "bg-[#722F37] text-white" : "text-[#722F37] bg-[#722F37]/10"
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
 
             <div className="pt-6 mt-4 border-t border-[#722F37]/15 flex flex-col gap-3">
               <Link
-                href="#contact"
+                href="/contact"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full py-3.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-white text-center text-sm font-semibold tracking-wider shadow-md transition-all active:scale-[0.98]"
               >
                 Contact Us
               </Link>
+
+              <a
+                href="https://wa.me/917845985551?text=Hello%20ANRIKA%20DIGITAL%20INNOVATION"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-center text-xs font-semibold tracking-wider shadow-sm transition-all flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-4 h-4 fill-current" />
+                <span>WhatsApp: +91 78459 85551</span>
+              </a>
               <div className="text-center text-[11px] text-[#722F37]/80 font-medium tracking-widest uppercase pt-1">
                 ANRIKA DIGITAL INNOVATION • EST. 2026
               </div>

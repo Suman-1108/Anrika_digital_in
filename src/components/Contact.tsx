@@ -93,9 +93,12 @@ export default function Contact({ selectedService }: ContactProps) {
     }
   };
 
+  const WHATSAPP_NUMBER = "917845985551";
+  const DISPLAY_PHONE = "+91 78459 85551";
+
   const generateWhatsAppLink = () => {
     const text = `Hello ANRIKA DIGITAL INNOVATION, I would like to inquire about ${formData.service || "your digital agency services"}. My name is ${formData.name || "Client"}.`;
-    return `https://wa.me/?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
   };
 
   return (
@@ -152,18 +155,39 @@ export default function Contact({ selectedService }: ContactProps) {
                 className="w-full flex items-center justify-between p-4 rounded-2xl bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366]/40 text-[#E8DCC6] transition-all group"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-full bg-[#25D366] text-white flex items-center justify-center font-bold shadow-sm">
                     <MessageSquare className="w-5 h-5" />
                   </div>
                   <div className="text-left">
                     <span className="text-xs font-editorial-sans font-bold uppercase tracking-wider block">
                       Connect via WhatsApp
                     </span>
+                    <span className="text-sm font-semibold text-[#E8DCC6] tracking-wide block">
+                      {DISPLAY_PHONE}
+                    </span>
                     <span className="text-[11px] text-[#E8DCC6]/70">Direct Studio Desk</span>
                   </div>
                 </div>
                 <ExternalLink className="w-4 h-4 text-[#E8DCC6]/70 group-hover:text-white transition-colors" />
               </a>
+
+              {/* Direct Phone Call */}
+              <div className="flex items-start gap-4 pt-1">
+                <div className="w-10 h-10 rounded-full bg-[#E8DCC6]/10 text-[#E8DCC6] flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5" />
+                </div>
+                <div>
+                  <span className="text-[11px] font-editorial-sans tracking-wider uppercase text-[#E8DCC6]/60 font-semibold block">
+                    Direct Studio Phone / WhatsApp
+                  </span>
+                  <a
+                    href={`tel:+${WHATSAPP_NUMBER}`}
+                    className="font-editorial-serif text-lg text-[#E8DCC6] hover:text-[#F5EBDD] font-bold tracking-wide transition-colors"
+                  >
+                    {DISPLAY_PHONE}
+                  </a>
+                </div>
+              </div>
 
               {/* Email Direct */}
               <div className="flex items-start gap-4 pt-2">

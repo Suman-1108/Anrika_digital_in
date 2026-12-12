@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import AnrikaChatbot from "@/components/AnrikaChatbot";
 
 export const metadata: Metadata = {
   title: "ANRIKA DIGITAL INNOVATION — Digital Creative Studio | Est. 2026",
@@ -69,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -78,8 +79,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-[#E8DCC6] text-[#342A29] antialiased selection:bg-[#722F37] selection:text-[#E8DCC6] min-h-screen relative paper-grain">
+      <body
+        suppressHydrationWarning
+        className="bg-[#E8DCC6] text-[#342A29] antialiased selection:bg-[#722F37] selection:text-[#E8DCC6] min-h-screen relative paper-grain"
+      >
         {children}
+        <AnrikaChatbot />
       </body>
     </html>
   );

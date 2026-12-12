@@ -1,14 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import Link from "next/link";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, ChevronDown, Film, Camera, TrendingUp } from "lucide-react";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 const TOTAL_FRAMES = 239;
 
@@ -21,7 +13,10 @@ export default function AnrikaCinematicHero() {
   const imagesRef = useRef<Map<number, HTMLImageElement>>(new Map());
   const currentFrameRef = useRef<number>(1);
   const lastRenderedFrameRef = useRef<number>(-1);
+  const targetProgressRef = useRef<number>(0);
+  const smoothedProgressRef = useRef<number>(0);
   const rafIdRef = useRef<number | null>(null);
+  const isAnimatingRef = useRef<boolean>(false);
 
   const [loadedCount, setLoadedCount] = useState<number>(0);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -202,7 +197,7 @@ export default function AnrikaCinematicHero() {
         remainingIndices.push(i);
       }
 
-      const batchSize = 12;
+      const batchSize = 16;
       let currentIdx = 0;
 
       const loadNextBatch = () => {
@@ -212,7 +207,7 @@ export default function AnrikaCinematicHero() {
         Promise.all(nextBatch.map(loadSingleImage)).then(() => {
           if (!isCancelled) {
             renderFrame(currentFrameRef.current);
-            setTimeout(loadNextBatch, 20);
+            loadNextBatch();
           }
         });
       };
@@ -225,12 +220,16 @@ export default function AnrikaCinematicHero() {
     };
   }, [getFrameUrl, handleResize, isInitialReady, renderFrame]);
 
-  // Unified Scroll & GSAP ScrollTrigger Scrub Controller
+  // Frame-Locked Damped Scroll Controller:
+  // Ensures the user scrolls smoothly through all 239 frames before moving into the next section.
   useEffect(() => {
     handleResize();
     window.addEventListener("resize", handleResize, { passive: true });
 
-    const updateFromProgress = (progress: number) => {
+    const LERP_FACTOR = 0.14;
+    let lastTouchY: number | null = null;
+
+    const applyProgress = (progress: number) => {
       const p = Math.max(0, Math.min(1, progress));
       setScrollProgress(p);
 
@@ -240,45 +239,133 @@ export default function AnrikaCinematicHero() {
       );
 
       currentFrameRef.current = targetFrame;
-
-      if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = requestAnimationFrame(() => {
+      if (targetFrame !== lastRenderedFrameRef.current) {
         renderFrame(targetFrame);
-      });
+      }
+    };
+
+    const tick = () => {
+      const target = targetProgressRef.current;
+      const current = smoothedProgressRef.current;
+      const diff = target - current;
+
+      if (Math.abs(diff) < 0.0002) {
+        smoothedProgressRef.current = target;
+        applyProgress(target);
+        isAnimatingRef.current = false;
+        rafIdRef.current = null;
+        return;
+      }
+
+      const next = current + diff * LERP_FACTOR;
+      smoothedProgressRef.current = next;
+      applyProgress(next);
+
+      rafIdRef.current = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!isAnimatingRef.current) {
+        isAnimatingRef.current = true;
+        rafIdRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    const getScrollBounds = () => {
+      if (!containerRef.current) return null;
+      const rect = containerRef.current.getBoundingClientRect();
+      const total = containerRef.current.offsetHeight - window.innerHeight;
+      if (total <= 0) return null;
+      const minScrollY = window.scrollY + rect.top;
+      const maxScrollY = minScrollY + total;
+      return { rect, total, minScrollY, maxScrollY };
     };
 
     const handleScroll = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      const total = containerRef.current.offsetHeight - window.innerHeight;
-      if (total <= 0) return;
-      const p = Math.max(0, Math.min(1, -rect.top / total));
-      updateFromProgress(p);
+      const bounds = getScrollBounds();
+      if (!bounds) return;
+
+      const p = Math.max(0, Math.min(1, -bounds.rect.top / bounds.total));
+      targetProgressRef.current = p;
+      startLoop();
+    };
+
+    const handleWheel = (e: WheelEvent) => {
+      const bounds = getScrollBounds();
+      if (!bounds) return;
+
+      const { minScrollY, maxScrollY } = bounds;
+      const y = window.scrollY;
+
+      // Only control scroll speed while inside the pinned hero runway
+      if (y < minScrollY - 2 || y > maxScrollY + 2) return;
+
+      if (e.deltaY > 0 && y < maxScrollY - 1) {
+        e.preventDefault();
+        const step = Math.min(Math.abs(e.deltaY) * 0.6, 60);
+        const nextY = Math.min(maxScrollY, y + step);
+        window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
+      } else if (e.deltaY < 0 && y > minScrollY + 1) {
+        e.preventDefault();
+        const step = Math.min(Math.abs(e.deltaY) * 0.6, 60);
+        const nextY = Math.max(minScrollY, y - step);
+        window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        lastTouchY = e.touches[0].clientY;
+      }
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (lastTouchY === null || e.touches.length !== 1) return;
+      const currentTouchY = e.touches[0].clientY;
+      const rawDelta = lastTouchY - currentTouchY;
+      lastTouchY = currentTouchY;
+
+      const bounds = getScrollBounds();
+      if (!bounds) return;
+
+      const { minScrollY, maxScrollY } = bounds;
+      const y = window.scrollY;
+
+      if (y < minScrollY - 2 || y > maxScrollY + 2) return;
+
+      if (rawDelta > 0 && y < maxScrollY - 1) {
+        e.preventDefault();
+        const step = Math.min(Math.abs(rawDelta) * 0.75, 55);
+        const nextY = Math.min(maxScrollY, y + step);
+        window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
+      } else if (rawDelta < 0 && y > minScrollY + 1) {
+        e.preventDefault();
+        const step = Math.min(Math.abs(rawDelta) * 0.75, 55);
+        const nextY = Math.max(minScrollY, y - step);
+        window.scrollTo({ top: nextY, behavior: "instant" as ScrollBehavior });
+      }
+    };
+
+    const handleTouchEnd = () => {
+      lastTouchY = null;
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
     handleScroll();
-
-    let ctx: gsap.Context | null = null;
-    if (typeof window !== "undefined" && containerRef.current) {
-      ctx = gsap.context(() => {
-        ScrollTrigger.create({
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.35,
-          onUpdate: (self) => {
-            updateFromProgress(self.progress);
-          },
-        });
-      }, containerRef);
-    }
 
     return () => {
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
-      if (ctx) ctx.revert();
+      isAnimatingRef.current = false;
     };
   }, [handleResize, renderFrame]);
 
@@ -330,7 +417,7 @@ export default function AnrikaCinematicHero() {
     <section
       id="hero"
       ref={containerRef}
-      className="relative bg-[#E8DCC6] h-[550vh] md:h-[600vh] selection:bg-[#722F37] selection:text-[#E8DCC6]"
+      className="relative w-full shrink-0 bg-[#E8DCC6] h-[700vh] md:h-[800vh] selection:bg-[#722F37] selection:text-[#E8DCC6]"
     >
       {/* Sticky Pinned Cinematic Viewport (100vh) */}
       <div
@@ -361,23 +448,23 @@ export default function AnrikaCinematicHero() {
         {/* ---------------------------------------------------- */}
         <div
           style={getSceneStyle(0)}
-          className="absolute inset-x-0 top-[19vh] sm:top-[16vh] md:top-[16vh] z-20 max-w-3xl mx-auto px-4 sm:px-6 pointer-events-none flex flex-col items-center text-center font-gill"
+          className="absolute inset-x-0 top-[21vh] sm:top-[16vh] md:top-[16vh] z-20 w-full max-w-3xl mx-auto px-4 sm:px-6 pointer-events-none flex flex-col items-center justify-center text-center font-gill"
         >
-          <div className="space-y-0.5 sm:space-y-1 w-full">
-            <h1 className="text-2xl xs:text-[28px] sm:text-4xl md:text-5xl lg:text-[54px] xl:text-[58px] leading-[1.14] sm:leading-[1.15] tracking-[0.08em] sm:tracking-[0.14em] text-white font-normal drop-shadow-[0_2px_14px_rgba(20,5,8,0.95)] uppercase">
-              <span className="block min-h-[1.15em]">
+          <div className="space-y-1 w-full flex flex-col items-center text-center">
+            <h1 className="w-full text-center text-[38px] sm:text-5xl md:text-5xl lg:text-[54px] xl:text-[58px] leading-[1.14] sm:leading-[1.15] tracking-[0.06em] sm:tracking-[0.14em] text-white font-normal drop-shadow-[0_2px_14px_rgba(20,5,8,0.95)] uppercase">
+              <span className="block w-full text-center min-h-[1.15em]">
                 {line1}
                 {cursorLine === 1 && (
                   <span className="inline-block w-[2px] h-[0.8em] bg-white ml-1.5 align-middle animate-pulse" />
                 )}
               </span>
-              <span className="block min-h-[1.15em]">
+              <span className="block w-full text-center min-h-[1.15em]">
                 {line2}
                 {cursorLine === 2 && (
                   <span className="inline-block w-[2px] h-[0.8em] bg-white ml-1.5 align-middle animate-pulse" />
                 )}
               </span>
-              <span className="block min-h-[1.15em]">
+              <span className="block w-full text-center min-h-[1.15em]">
                 {line3}
                 {cursorLine === 3 && (
                   <span className="inline-block w-[2px] h-[0.8em] bg-white ml-1.5 align-middle animate-pulse" />
@@ -450,13 +537,6 @@ export default function AnrikaCinematicHero() {
                 Custom Apps
               </span>
             </div>
-            <Link
-              href="#services"
-              className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-white text-[11px] sm:text-xs tracking-[0.16em] uppercase font-semibold inline-flex items-center gap-2 shadow-lg transition-all"
-            >
-              <span>Explore Services</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
 
@@ -496,13 +576,6 @@ export default function AnrikaCinematicHero() {
                 Audience Scaling
               </span>
             </div>
-            <Link
-              href="#services"
-              className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-white text-[11px] sm:text-xs tracking-[0.16em] uppercase font-semibold inline-flex items-center gap-2 shadow-lg transition-all"
-            >
-              <span>Launch Campaign</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
 
@@ -542,13 +615,6 @@ export default function AnrikaCinematicHero() {
                 Cinema Direction
               </span>
             </div>
-            <Link
-              href="#studio"
-              className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-white text-[11px] sm:text-xs tracking-[0.16em] uppercase font-semibold inline-flex items-center gap-2 shadow-lg transition-all"
-            >
-              <span>View Cinema Reel</span>
-              <Film className="w-3.5 h-3.5" />
-            </Link>
           </div>
         </div>
 
@@ -574,27 +640,11 @@ export default function AnrikaCinematicHero() {
             </h2>
           </div>
 
-          {/* Opposite Bottom-Left: Credits & CTA */}
+          {/* Opposite Bottom-Left: Credits */}
           <div className="max-w-[270px] sm:max-w-sm text-left space-y-2.5 pointer-events-auto pb-4 sm:pb-6 flex flex-col items-start">
             <p className="text-xs sm:text-[13px] text-white/95 leading-relaxed font-normal tracking-wide drop-shadow-md">
               From bespoke code to commercial cinema: one synchronized creative agency.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Link
-                href="#contact"
-                className="px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-[#722F37] hover:bg-[#581d22] text-white text-[11px] sm:text-xs tracking-[0.16em] uppercase font-semibold inline-flex items-center gap-2 shadow-xl transition-all"
-              >
-                <span>Build Together</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-              <Link
-                href="#about"
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#F5EBDD] hover:bg-white text-[#342A29] text-[11px] sm:text-xs tracking-[0.16em] uppercase font-semibold inline-flex items-center gap-2 shadow-lg transition-all"
-              >
-                <span>Explore Atelier</span>
-                <ChevronDown className="w-3.5 h-3.5" />
-              </Link>
-            </div>
           </div>
         </div>
       </div>
