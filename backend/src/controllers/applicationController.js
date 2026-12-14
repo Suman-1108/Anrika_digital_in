@@ -4,7 +4,7 @@ const axios = require("axios");
 const Career = require("../models/Career");
 const JobApplication = require("../models/JobApplication");
 const { cloudinary, isCloudinaryConfigured } = require("../config/cloudinary");
-const { uploadMediaAsset } = require("../services/uploadService");
+const { uploadMediaAsset, getUploadsBaseDir } = require("../services/uploadService");
 const { syncApplicationToSheet } = require("../services/googleSheetsService");
 const { processApplicationNotifications } = require("../services/notificationService");
 const { AppError, catchAsync, sendSuccess, buildPaginationQuery } = require("../utils/apiResponse");
@@ -181,7 +181,7 @@ const downloadResume = catchAsync(async (req, res, next) => {
   const filename = path.basename(doc.resumeName || "candidate-resume.pdf").replace(/["\r\n]/g, "_");
 
   if (doc.resumeUrl.startsWith("/uploads/")) {
-    const uploadsBase = path.resolve(process.cwd(), "uploads");
+    const uploadsBase = path.resolve(getUploadsBaseDir());
     const relPath = doc.resumeUrl.replace(/^\/uploads\//, "");
     const resolvedPath = path.resolve(uploadsBase, relPath);
     if (!resolvedPath.startsWith(uploadsBase) || !fs.existsSync(resolvedPath)) {

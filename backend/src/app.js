@@ -1,11 +1,22 @@
+const fs = require("fs");
 const path = require("path");
+const dotenv = require("dotenv");
+
+// Load local backend .env if present (never overrides platform-injected Vercel environment variables)
+const localEnvPath = path.resolve(__dirname, "../.env");
+if (fs.existsSync(localEnvPath)) {
+  dotenv.config({ path: localEnvPath });
+}
+
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
 const { corsOptions } = require("./config/cors");
-const { getConnectionStatus } = require("./config/database");
+const { connectDatabase, getConnectionStatus } = require("./config/database");
+const { seedInitialData } = require("./utils/seedDatabase");
+const { getUploadsBaseDir } = require("./services/uploadService");
 const { notFoundHandler, errorHandler } = require("./middleware/errorMiddleware");
 
 const authRoutes = require("./routes/authRoutes");
@@ -24,7 +35,7 @@ const { adminRouter, settingsRouter, chatbotRouter } = require("./routes/adminRo
 
 const app = express();
 
-// Trust first proxy for accurate rate-limit IPs behind reverse proxies
+// Trust Vercel / reverse-proxy headers for accurate rate-limit IPs and secure cookies
 app.set("trust proxy", 1);
 
 // Security headers
@@ -36,6 +47,23 @@ app.use(
 
 // Restricted CORS with credentials for HTTP-only cookies
 app.use(cors(corsOptions));
+
+// Ensure MongoDB connection and initial seed on cold starts (e.g. Vercel serverless)
+let dbInitPromise = null;
+async function ensureDatabaseReady() {
+  const status = getConnectionStatus();
+  if (status.readyState === 1) return;
+  if (!dbInitPromise) {
+    dbInitPromise = (async () => {
+      await connectDatabase();
+      await seedInitialData();
+    })().catch((err) => {
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  await dbInitPromise;
+}
 
 // Global rate limiter for API routes
 const apiLimiter = rateLimit({
@@ -51,11 +79,16 @@ app.use("/api", apiLimiter);
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
-// Local dev fallback uploads outside `src/` (Cloudinary used in production when configured)
-app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
+// Fallback static uploads outside `src/` (uses `/tmp` on Vercel when Cloudinary isn't active)
+app.use("/uploads", express.static(getUploadsBaseDir()));
 
-// Health endpoint
-app.get("/api/health", (req, res) => {
+// Health endpoint (initializes DB if needed, reports connection state cleanly)
+app.get("/api/health", async (req, res) => {
+  try {
+    await ensureDatabaseReady();
+  } catch (err) {
+    // Allow health check to report disconnected state rather than crashing
+  }
   const db = getConnectionStatus();
   res.status(200).json({
     success: true,
@@ -68,6 +101,16 @@ app.get("/api/health", (req, res) => {
       connected: db.readyState === 1,
     },
   });
+});
+
+// Connect database before handling API data routes
+app.use("/api", async (req, res, next) => {
+  try {
+    await ensureDatabaseReady();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Core REST API modules

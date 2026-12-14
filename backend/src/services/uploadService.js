@@ -2,6 +2,12 @@ const fs = require("fs");
 const path = require("path");
 const { cloudinary, isCloudinaryConfigured } = require("../config/cloudinary");
 
+function getUploadsBaseDir() {
+  return process.env.VERCEL
+    ? "/tmp/anrika-uploads"
+    : path.resolve(process.cwd(), "uploads");
+}
+
 function uploadBufferToCloudinary(buffer, options = {}) {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(options, (error, result) => {
@@ -39,8 +45,8 @@ async function uploadMediaAsset(file, folder = "anrika/media", isPrivateDocument
     }
   }
 
-  // Fallback outside source folders (`backend/uploads/`) only when Cloudinary isn't configured yet
-  const uploadsRoot = path.join(process.cwd(), "uploads", folder.replace(/^anrika\//, ""));
+  // Fallback outside source folders (or `/tmp` on Vercel serverless when Cloudinary is unavailable)
+  const uploadsRoot = path.join(getUploadsBaseDir(), folder.replace(/^anrika\//, ""));
   if (!fs.existsSync(uploadsRoot)) {
     fs.mkdirSync(uploadsRoot, { recursive: true });
   }
@@ -58,4 +64,5 @@ async function uploadMediaAsset(file, folder = "anrika/media", isPrivateDocument
 
 module.exports = {
   uploadMediaAsset,
+  getUploadsBaseDir,
 };

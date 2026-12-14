@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiClient, extractApiError } from "@/lib/api-client";
+import { apiClient, extractApiError, getRuntimeApiBaseUrl } from "@/lib/api-client";
 import { ApplicationStatus, InterviewSchedule, JobApplication, JobOpening } from "@/types/careers";
 
 export async function getCareerJobs(
@@ -116,5 +116,5 @@ export async function deleteCareerApplication(id: string) {
 }
 
 export function getSecureResumeDownloadUrl(applicationId: string): string {
-  return `${API_BASE_URL}/applications/${encodeURIComponent(applicationId)}/resume`;
+  return `${getRuntimeApiBaseUrl()}/applications/${encodeURIComponent(applicationId)}/resume`;
 }
