@@ -8,14 +8,21 @@ coverage/
 .playwright-mcp/
 /*.png
 
-# Next.js Build Output
+# Build Output
 .next/
 out/
+dist/
 build/
 
 # Environment Variables
 .env
+.env.local
 .env*.local
+
+# Logs & Runtime Uploads
+logs/
+uploads/
+*.log
 
 # Editor & System Files
 .DS_Store
@@ -23,6 +30,5 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
-# Large Archives (GitHub blocks files > 100MB)
+# Large Archives
 *.zip
-

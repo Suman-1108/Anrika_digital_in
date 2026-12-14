@@ -1,0 +1,148 @@
+import { ServiceItem } from "@/types";
+
+export const SERVICES_DATA: ServiceItem[] = [
+  {
+    id: "web-development",
+    number: "01",
+    title: "Website Development",
+    subtitle: "High-Performance Digital Architecture",
+    description:
+      "Bespoke digital flagships engineered with modern frameworks, micro-interactions, responsive ergonomics, and high conversion velocity.",
+    items: [
+      "Business Websites",
+      "E-commerce Development",
+      "Landing Pages",
+      "Custom Web Applications",
+      "Website Maintenance",
+    ],
+    features: [
+      "Next.js & React App Architecture",
+      "Headless CMS & E-Commerce Integration",
+      "Mobile-First Responsive Design",
+      "Lighthouse 95+ Performance Tuning",
+      "Subtle 3D & Micro-Animations",
+    ],
+    iconName: "Code2",
+    badge: "ENGINEERING",
+  },
+  {
+    id: "meta-ads",
+    number: "02",
+    title: "Meta Ads & Performance",
+    subtitle: "High-ROI Algorithmic Targeting",
+    description:
+      "Precision-driven Facebook and Instagram paid ad ecosystems built on predictive creative testing, conversion API tracking, and revenue scaling.",
+    items: [
+      "Facebook Advertising",
+      "Instagram Advertising",
+      "Lead Generation",
+      "Campaign Management",
+      "Audience Targeting",
+    ],
+    features: [
+      "Custom Pixel & CAPI Implementation",
+      "A/B Dynamic Creative Testing",
+      "Retargeting & Lookalike Funnels",
+      "ROAS-Driven Budget Allocation",
+      "Real-Time Attribution Analytics",
+    ],
+    iconName: "Target",
+    badge: "PERFORMANCE",
+  },
+  {
+    id: "photo-video",
+    number: "03",
+    title: "Photography & Videography",
+    subtitle: "Cinematic Visual Storytelling",
+    description:
+      "Studio-grade commercial imagery, product cinematography, and documentary-style brand narratives capturing the tactile soul of your products.",
+    items: [
+      "Product Photography",
+      "Commercial Photography",
+      "Promotional Videos",
+      "Corporate Videos",
+      "Event Coverage",
+    ],
+    features: [
+      "4K / 8K Cinema Camera Workflows",
+      "Creative Art Direction & Lighting",
+      "Professional Sound Design & Color Grade",
+      "Macro & Studio Product Staging",
+      "Multi-Format Social Video Cuts",
+    ],
+    iconName: "Camera",
+    badge: "CINEMA & PRODUCTION",
+  },
+  {
+    id: "creative-ads",
+    number: "04",
+    title: "Creative Advertising",
+    subtitle: "Disruptive Brand Expressions",
+    description:
+      "Compelling creative campaigns that command attention, evoke emotion, and imprint lasting brand authority across physical and digital touchpoints.",
+    items: [
+      "Brand Advertising",
+      "Advertising Campaigns",
+      "Promotional Creatives",
+      "Banner Design",
+      "Marketing Materials",
+    ],
+    features: [
+      "Conceptual Copywriting & Art Direction",
+      "Multi-Channel Campaign Toolkits",
+      "Motion Graphics & 3D Key Art",
+      "High-Impact Billboard & Print Art",
+      "Conversion-Optimized Ad Assets",
+    ],
+    iconName: "Sparkles",
+    badge: "CREATIVE DIRECTION",
+  },
+  {
+    id: "social-media",
+    number: "05",
+    title: "Social Media Management",
+    subtitle: "Organic Authority & Community",
+    description:
+      "Cohesive aesthetic curation, algorithmically tuned short-form content, and daily brand engagement transforming followers into loyal advocates.",
+    items: [
+      "Instagram Management",
+      "Facebook Management",
+      "Social Media Content",
+      "Content Planning",
+      "Brand Engagement",
+    ],
+    features: [
+      "Editorial Grid & Aesthetic Design",
+      "Reels & TikTok Production Direction",
+      "Community Outreach & Direct Engagement",
+      "Monthly Content Calendars",
+      "Audience Sentiment & Growth Reports",
+    ],
+    iconName: "Share2",
+    badge: "COMMUNITY & GROWTH",
+  },
+  {
+    id: "seo-strategy",
+    number: "06",
+    title: "SEO & Digital Strategy",
+    subtitle: "Dominant Search Visibility",
+    description:
+      "End-to-end technical SEO, semantic keyword dominance, and high-level digital positioning ensuring your brand ranks at the top of market intent.",
+    items: [
+      "Search Engine Optimization",
+      "Google Business Profile",
+      "Website Optimization",
+      "Keyword Research",
+      "Digital Growth Strategy",
+    ],
+    features: [
+      "Technical Core Web Vitals Audits",
+      "Local Search & Map Pack Dominance",
+      "High-Intent Keyword Roadmaps",
+      "Authority Link Strategy",
+      "Omni-Channel Strategic Blueprints",
+    ],
+    iconName: "TrendingUp",
+    badge: "STRATEGY & DISCOVERY",
+  },
+];

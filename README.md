@@ -1,54 +1,96 @@
-# Anrika_digital_in
+# ANRIKA DIGITAL INNOVATION — Full-Stack Monorepo
 
-Anrika Digital Innovation — Luxury Haute-Couture Digital Experience & Creative Architecture Studio.
+Production architecture separating **Anrika Digital Innovation** into two standalone applications under a unified repository:
 
-## Overview
-
-A cutting-edge, high-performance web experience built for Anrika Digital Innovation. Crafted with cinematic art direction, interactive canvas sequence animations, bespoke typography, and high-velocity Next.js 15 architecture.
-
-## Tech Stack
-
-- **Framework**: Next.js 15 (App Router, Turbopack)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion, Canvas 2D Sequence Engine, Lucide Icons
-- **Theme Palette**: Luxury Burgundy (`#722F37`), Warm Linen (`#E8DCC6`), Espresso (`#342A29`), Gold Accent (`#C5A880`)
-
-## Getting Started
-
-First, install dependencies:
-
-```bash
-npm install
+```text
+Anrika_digital_in/
+├── frontend/          # Next.js 15 + React 19 + TypeScript + Tailwind CSS website
+├── backend/           # Express.js + Mongoose + MongoDB Atlas (`Anrika_in`) REST API
+├── .gitignore
+└── README.md
 ```
 
-Run the development server:
+---
+
+## Architecture Overview
+
+| Layer | Directory | Technology | Default URL |
+| :--- | :--- | :--- | :--- |
+| **Frontend Web App** | `frontend/` | Next.js 15 App Router, TypeScript, Tailwind CSS, Framer Motion, Axios | `http://localhost:3000` |
+| **Backend REST API** | `backend/` | Node.js, Express.js, Mongoose ODM, JWT, Bcrypt, Nodemailer, Gemini AI, Cloudinary | `http://localhost:5000` |
+| **Database** | MongoDB Atlas | Database `Anrika_in` (13 collections) | Configured via `backend/.env` |
+
+---
+
+## Quick Start
+
+### 1. Backend Setup (`http://localhost:5000`)
 
 ```bash
+cd backend
+npm install
+# Configure backend/.env (see backend/.env.example)
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to view the application.
+Verify API & database health:
 
-## Project Structure
-
-```
-├── public/                 # Static assets, brand logos, sequence frames
-├── src/
-│   ├── app/                # Next.js App Router (pages & layout)
-│   ├── components/         # High-fidelity UI & cinematic components
-│   │   ├── AnrikaCinematicHero.tsx  # Dynamic canvas frame sequence hero
-│   │   ├── Navbar.tsx               # Fixed luxury navigation
-│   │   ├── WhyChooseUs.tsx          # Interactive sticky feature showcase
-│   │   ├── Portfolio.tsx            # Creative stories with doodle vector pattern
-│   │   ├── Services.tsx             # Interactive service monograms
-│   │   ├── About.tsx                # Heritage, vision & brand emblem
-│   │   ├── Contact.tsx              # Bespoke inquiry portal
-│   │   └── Footer.tsx               # Architectural edge-to-edge wordmark
-│   └── lib/                # Shared utilities
+```text
+GET http://localhost:5000/api/health
 ```
 
-## License
+### 2. Frontend Setup (`http://localhost:3000`)
 
-© 2026 ANRIKA DIGITAL INNOVATION. All rights reserved.
+```bash
+cd frontend
+npm install
+# Ensure frontend/.env.local has NEXT_PUBLIC_API_URL & NEXT_PUBLIC_ADMIN_SLUG
+npm run dev
+```
 
+---
+
+## Environment Variable Separation
+
+- **`frontend/.env.local`** stores ONLY browser-safe configuration:
+  - `NEXT_PUBLIC_API_URL=http://localhost:5000/api`
+  - `NEXT_PUBLIC_ADMIN_SLUG=<private-admin-slug>`
+- **`backend/.env`** stores all sensitive credentials:
+  - `MONGODB_URI`, `MONGODB_DB=Anrika_in`
+  - `JWT_SECRET`, `JWT_EXPIRES_IN`
+  - `ADMIN_EMAIL`, `ADMIN_PASSCODE`
+  - `SMTP_*`, `NOTIFICATION_EMAIL`
+  - `GOOGLE_SHEETS_WEBHOOK_URL`
+  - `GEMINI_API_KEY`, `GEMINI_MODEL`
+  - `CLOUDINARY_*`
+
+> Never commit `.env` or `.env.local` files to Git.
+
+---
+
+## Key Backend API Modules (`/api`)
+
+- `GET /api/health` — Backend service & MongoDB connection state
+- `/api/auth` — Admin authentication (`POST /login`, `POST /logout`, `GET /me`, `PATCH /password`, `POST /users`)
+- `/api/services`, `/api/projects`, `/api/industries`, `/api/team`, `/api/testimonials`, `/api/faqs`, `/api/blogs` — Full CRUD with public published filtering & admin access control
+- `/api/careers` — Active career openings & admin management
+- `/api/applications` — Resume upload (`multer` + Cloudinary/local fallback), MongoDB persistence, SMTP alerts, Google Sheets synchronization + retry
+- `/api/contact` — Contact enquiry persistence & branded SMTP confirmations
+- `/api/newsletter` — Newsletter subscription & status management
+- `/api/chatbot/message` — Server-side Google Gemini AI assistant with fallback intent handling
+- `/api/admin/dashboard` & `/api/admin/upload` & `/api/settings` — Admin dashboard metrics, media uploads, and studio settings
+
+---
+
+## Verification & Production Builds
+
+```bash
+# Frontend check & build
+cd frontend
+npx tsc --noEmit
+npm run build
+
+# Backend production start
+cd ../backend
+npm start
+```

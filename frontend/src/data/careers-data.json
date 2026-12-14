@@ -1,0 +1,83 @@
+{
+  "jobs": [
+    {
+      "id": "telecaller",
+      "slug": "telecaller",
+      "title": "Telecaller",
+      "department": "Sales & Business Development",
+      "location": "Remote / Onsite",
+      "workModes": ["Remote", "Onsite"],
+      "type": "Full-time",
+      "experience": "Freshers may apply",
+      "salary": "",
+      "summary": "We are looking for confident and communication-oriented Telecallers to connect with potential customers, introduce Anrika Digital Innovation's services and generate business opportunities.",
+      "responsibilities": [
+        "Make outbound calls to prospective customers.",
+        "Explain company services.",
+        "Identify customer requirements.",
+        "Generate business leads.",
+        "Follow up with interested customers.",
+        "Schedule business meetings.",
+        "Maintain call records.",
+        "Coordinate with the business development team."
+      ],
+      "requirements": [
+        "Good verbal communication.",
+        "Basic computer knowledge.",
+        "Customer interaction skills.",
+        "Tamil and English communication preferred.",
+        "Freshers may apply."
+      ],
+      "preferredSkills": [
+        "Communication",
+        "Lead generation",
+        "Customer handling",
+        "Negotiation",
+        "Follow-up management"
+      ],
+      "status": "active",
+      "createdAt": "2026-03-01T10:00:00.000Z",
+      "updatedAt": "2026-03-01T10:00:00.000Z"
+    },
+    {
+      "id": "crm-executive",
+      "slug": "crm-executive",
+      "title": "CRM Executive",
+      "department": "Customer Relationship Management",
+      "location": "Remote / Onsite",
+      "workModes": ["Remote", "Onsite"],
+      "type": "Full-time",
+      "experience": "Freshers may apply",
+      "salary": "",
+      "summary": "We are looking for an organized CRM Executive to manage customer relationships, maintain client records, coordinate enquiries and ensure timely customer follow-ups.",
+      "responsibilities": [
+        "Maintain customer records.",
+        "Manage incoming enquiries.",
+        "Track leads and follow-ups.",
+        "Update CRM records.",
+        "Coordinate with sales and marketing teams.",
+        "Prepare customer reports.",
+        "Maintain accurate customer information."
+      ],
+      "requirements": [
+        "Good communication skills.",
+        "Basic computer knowledge.",
+        "Knowledge of Excel and Google Sheets.",
+        "CRM software knowledge preferred.",
+        "Ability to organize customer information.",
+        "Freshers may apply."
+      ],
+      "preferredSkills": [
+        "CRM management",
+        "Customer relationship management",
+        "Data management",
+        "Reporting",
+        "Communication"
+      ],
+      "status": "active",
+      "createdAt": "2026-03-01T10:05:00.000Z",
+      "updatedAt": "2026-03-01T10:05:00.000Z"
+    }
+  ],
+  "applications": []
+}
